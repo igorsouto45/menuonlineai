@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import type { Database } from '@/integrations/supabase/types';
+import { DeliveryTrackingCard } from '@/components/delivery/DeliveryTrackingCard';
 
 type OrderStatus = Database['public']['Enums']['order_status'];
 type Order = Database['public']['Tables']['orders']['Row'];
@@ -417,6 +418,10 @@ export default function OrderTrackingPage() {
                   </div>
                 </CardContent>
               </Card>
+
+              {!order.table_number && order.status === 'out_for_delivery' && (
+                <DeliveryTrackingCard orderId={order.id} />
+              )}
 
               {/* Delivery code + customer confirmation */}
               {!order.table_number && order.delivery_code && order.status !== 'delivered' && order.status !== 'cancelled' && (

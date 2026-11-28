@@ -4,7 +4,13 @@ import { useRestaurant } from '@/hooks/useRestaurant';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Bike, CheckCircle2, KeyRound, Loader2, MapPin, Phone, RefreshCw } from 'lucide-react';
+import { Bike, CheckCircle2, KeyRound, Loader2, MapPin, Phone, RefreshCw, Timer } from 'lucide-react';
+import { toast } from 'sonner';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { formatElapsed } from '@/lib/deliveryTime';
 import type { Database } from '@/integrations/supabase/types';
 
 type Order = Database['public']['Tables']['orders']['Row'];
@@ -108,8 +114,8 @@ export default function DeliveriesPage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <OrderColumn title="Confirmados" description="Em produção" orders={confirmed} />
-        <OrderColumn title="Códigos pendentes" description="Prontos, aguardando entregador" orders={pendingCodes} highlightCode />
-        <OrderColumn title="Em rota" description="Saíram para entrega" orders={inRoute} highlightCode />
+        <OrderColumn title="Códigos pendentes" description="Prontos, aguardando entregador" orders={pendingCodes} highlightCode canDeliver onDelivered={fetchOrders} />
+        <OrderColumn title="Em rota" description="Saíram para entrega" orders={inRoute} highlightCode canDeliver onDelivered={fetchOrders} />
       </div>
     </div>
   );
@@ -136,9 +142,18 @@ interface OrderColumnProps {
   description: string;
   orders: Order[];
   highlightCode?: boolean;
+  canDeliver?: boolean;
+  onDelivered?: () => void;
 }
 
-function OrderColumn({ title, description, orders, highlightCode }: OrderColumnProps) {
+function OrderColumn({ title, description, orders, highlightCode, canDeliver, onDelivered }: OrderColumnProps) {
+  // Relógio compartilhado para o tempo decorrido (atualiza a cada 30s)
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+
   return (
     <Card className="bg-secondary/20">
       <CardHeader className="pb-3">
@@ -152,14 +167,40 @@ function OrderColumn({ title, description, orders, highlightCode }: OrderColumnP
         {orders.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">Nenhum pedido aqui</p>
         ) : (
-          orders.map((order) => <DeliveryCard key={order.id} order={order} highlightCode={highlightCode} />)
+          orders.map((order) => (
+            <DeliveryCard key={order.id} order={order} highlightCode={highlightCode} canDeliver={canDeliver} onDelivered={onDelivered} now={now} />
+          ))
         )}
       </CardContent>
     </Card>
   );
 }
 
-function DeliveryCard({ order, highlightCode }: { order: Order; highlightCode?: boolean }) {
+interface DeliveryCardProps {
+  order: Order;
+  highlightCode?: boolean;
+  canDeliver?: boolean;
+  onDelivered?: () => void;
+  now: number;
+}
+
+function DeliveryCard({ order, highlightCode, canDeliver, onDelivered, now }: DeliveryCardProps) {
+  const [saving, setSaving] = useState(false);
+  const readyElapsed = order.ready_at ? formatElapsed(new Date(order.ready_at).getTime(), now) : null;
+
+  const markDelivered = async () => {
+    setSaving(true);
+    const { data, error } = await supabase.rpc('mark_order_delivered', { _order_id: order.id });
+    setSaving(false);
+    const result = Array.isArray(data) ? data[0] : data;
+    if (error || !result?.success) {
+      toast.error(result?.message ?? 'Não foi possível dar baixa no pedido.');
+      return;
+    }
+    toast.success('Pedido marcado como entregue.');
+    onDelivered?.();
+  };
+
   return (
     <div className="rounded-lg border border-border bg-card p-3">
       <div className="mb-1 flex items-center justify-between gap-2">
@@ -196,6 +237,35 @@ function DeliveryCard({ order, highlightCode }: { order: Order; highlightCode?: 
           {new Date(order.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
         </span>
       </div>
+
+      {readyElapsed && (
+        <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+          <Timer className="h-3 w-3" /> Pronto há {readyElapsed}
+        </p>
+      )}
+
+      {canDeliver && (
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button size="sm" className="mt-2 w-full gap-2" disabled={saving}>
+              {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle2 className="h-3 w-3" />}
+              Marcar como entregue
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Confirmar entrega?</AlertDialogTitle>
+              <AlertDialogDescription>
+                O pedido #{order.id.slice(0, 8).toUpperCase()} será marcado como entregue e o rastreamento será encerrado.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Voltar</AlertDialogCancel>
+              <AlertDialogAction onClick={markDelivered}>Marcar como entregue</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
     </div>
   );
 }
