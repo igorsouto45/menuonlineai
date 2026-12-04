@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "13.0.5"
   }
   public: {
     Tables: {
@@ -26,6 +26,7 @@ export type Database = {
           restaurant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -72,6 +73,7 @@ export type Database = {
           user_id: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -118,6 +120,7 @@ export type Database = {
           name: string
           restaurant_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number | null
@@ -163,6 +166,7 @@ export type Database = {
           restaurant_id: string
           session_token: string
         }
+        ComputedFields: never
         Insert: {
           accuracy_m?: number | null
           created_at?: string
@@ -224,7 +228,7 @@ export type Database = {
           delivery_mode: string | null
           estimated_delivery_at: string | null
           id: string
-          items: Json
+          items: NonNullable<Json>
           notes: string | null
           out_for_delivery_at: string | null
           ready_at: string | null
@@ -234,6 +238,7 @@ export type Database = {
           total: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_address?: string | null
@@ -245,7 +250,7 @@ export type Database = {
           delivery_mode?: string | null
           estimated_delivery_at?: string | null
           id?: string
-          items: Json
+          items: NonNullable<Json>
           notes?: string | null
           out_for_delivery_at?: string | null
           ready_at?: string | null
@@ -266,7 +271,7 @@ export type Database = {
           delivery_mode?: string | null
           estimated_delivery_at?: string | null
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           notes?: string | null
           out_for_delivery_at?: string | null
           ready_at?: string | null
@@ -298,6 +303,7 @@ export type Database = {
           slug: string
           type: Database["public"]["Enums"]["plan_type"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           features?: Json | null
@@ -330,6 +336,7 @@ export type Database = {
           price: number
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -362,6 +369,7 @@ export type Database = {
           image_url: string
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number | null
@@ -398,6 +406,7 @@ export type Database = {
           rating: number
           restaurant_id: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -452,6 +461,7 @@ export type Database = {
           price: number
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -494,6 +504,7 @@ export type Database = {
           restaurant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           cost_price?: number | null
@@ -555,6 +566,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -589,6 +601,7 @@ export type Database = {
           status: string
           total_recipients: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_count?: number | null
@@ -636,6 +649,7 @@ export type Database = {
           sent_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           created_at?: string
@@ -683,6 +697,7 @@ export type Database = {
           table_number: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -739,6 +754,7 @@ export type Database = {
           updated_at: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           cover_url?: string | null
@@ -807,6 +823,7 @@ export type Database = {
           trial_ends_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_period_end?: string
@@ -852,6 +869,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
@@ -926,7 +944,7 @@ export type Database = {
         }
       }
       get_my_restaurant: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           address: string | null
           cover_url: string | null
