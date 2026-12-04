@@ -1,0 +1,1 @@
+- [x] Conta jadersantosconsultor@gmail.com com Premium grátis por 60 dias

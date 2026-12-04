@@ -101,6 +101,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       let isTrialActive = false;
       let trialEndsAt: string | null = null;
 
+      // Cortesia concedida manualmente (ex.: 2 meses grátis) via tabela subscriptions
+      if (restaurant) {
+        const { data: grant } = await supabase
+          .from('subscriptions')
+          .select('trial_ends_at, restaurants!inner(owner_id)')
+          .eq('restaurants.owner_id', session.user.id)
+          .not('trial_ends_at', 'is', null)
+          .order('trial_ends_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (grant?.trial_ends_at && new Date(grant.trial_ends_at) > new Date()) {
+          setSubscription({
+            subscribed: false,
+            plan,
+            subscriptionEnd: null,
+            loading: false,
+            isTrialActive: true,
+            trialEndsAt: grant.trial_ends_at,
+          });
+          return;
+        }
+      }
+
       if (restaurant) {
         const createdAt = new Date(restaurant.created_at);
         const trialEnd = new Date(createdAt.getTime() + TRIAL_DAYS * 24 * 60 * 60 * 1000);
