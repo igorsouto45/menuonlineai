@@ -198,6 +198,24 @@ function DeliveryCard({ order, highlightCode, canDeliver, onDelivered, now }: De
       return;
     }
     toast.success('Pedido marcado como entregue.');
+    // Avisa o cliente da etapa "Entregue", igual ao Kanban.
+    if (order.customer_phone) {
+      supabase.functions
+        .invoke('send-whatsapp-notification', {
+          body: {
+            orderId: order.id,
+            restaurantId: order.restaurant_id,
+            customerPhone: order.customer_phone,
+            customerName: order.customer_name,
+            status: 'delivered',
+            orderTotal: order.total,
+            baseUrl: window.location.origin,
+          },
+        })
+        .then(({ error: notifyError }) => {
+          if (notifyError) toast.error('Entregue, mas não foi possível avisar o cliente no WhatsApp.');
+        });
+    }
     onDelivered?.();
   };
 
