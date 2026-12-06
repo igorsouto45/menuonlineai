@@ -47,14 +47,15 @@ serve(async (req) => {
     }
 
     if (action === 'cancel_unpaid') {
-      // Cancel orders that are pending for more than 10 minutes
-      const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-      
+      // Cancela pedidos que ficaram "Pendente" (sem o restaurante confirmar) por mais de 30 minutos.
+      // As observações do cliente são preservadas.
+      const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+
       const { data: cancelledOrders, error } = await supabase
         .from('orders')
-        .update({ status: 'cancelled', notes: 'Cancelado automaticamente - pagamento não realizado em 10 minutos' })
+        .update({ status: 'cancelled' })
         .eq('status', 'pending')
-        .lt('created_at', tenMinutesAgo)
+        .lt('created_at', thirtyMinutesAgo)
         .select('id');
 
       if (error) {

@@ -882,6 +882,42 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_greetings: {
+        Row: {
+          created_at: string
+          customer_phone: string
+          id: string
+          last_greeted_at: string
+          restaurant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_phone: string
+          id?: string
+          last_greeted_at?: string
+          restaurant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          customer_phone?: string
+          id?: string
+          last_greeted_at?: string
+          restaurant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_greetings_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
