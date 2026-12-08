@@ -281,7 +281,7 @@ serve(async (req) => {
       message += customMessage;
     } else {
       const statusMessage = statusMessages[status] || `Status do pedido: ${status}`;
-      message = `🍕 *${resolvedRestaurantName || 'Restaurante'}*\n\n`;
+      message = `*${resolvedRestaurantName || 'Restaurante'}*\n\n`;
       message += `Olá${customerName ? ` ${customerName}` : ''}!\n\n`;
       if (orderId) message += `Pedido: *#${orderId.slice(0, 8).toUpperCase()}*\n`;
       if (orderTotal) message += `Total: *R$ ${orderTotal.toFixed(2)}*\n`;

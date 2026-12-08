@@ -123,7 +123,7 @@ const PROMO_TEMPLATES = [
   {
     id: 'newproduct',
     name: '✨ Novidade no Cardápio',
-    message: '✨ Novidade no cardápio, {nome}!\n\nAcabamos de lançar novos produtos incríveis. Venha conferir!\n\n🍕 Acesse agora e experimente!'
+    message: '✨ Novidade no cardápio, {nome}!\n\nAcabamos de lançar novos produtos incríveis. Venha conferir!\n\nAcesse agora e experimente!'
   },
   {
     id: 'weekend',

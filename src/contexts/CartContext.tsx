@@ -154,7 +154,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       } else if (isPickup) {
         message = '📦 *Novo Pedido - RETIRADA*\n\n';
       } else {
-        message = '🍕 *Novo Pedido - ENTREGA*\n\n';
+        message = '*Novo Pedido - ENTREGA*\n\n';
       }
 
       items.forEach((item, index) => {
