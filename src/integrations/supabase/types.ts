@@ -233,6 +233,7 @@ export type Database = {
           out_for_delivery_at: string | null
           ready_at: string | null
           restaurant_id: string
+          source: string
           status: Database["public"]["Enums"]["order_status"] | null
           table_number: string | null
           total: number
@@ -255,6 +256,7 @@ export type Database = {
           out_for_delivery_at?: string | null
           ready_at?: string | null
           restaurant_id: string
+          source?: string
           status?: Database["public"]["Enums"]["order_status"] | null
           table_number?: string | null
           total: number
@@ -276,6 +278,7 @@ export type Database = {
           out_for_delivery_at?: string | null
           ready_at?: string | null
           restaurant_id?: string
+          source?: string
           status?: Database["public"]["Enums"]["order_status"] | null
           table_number?: string | null
           total?: number

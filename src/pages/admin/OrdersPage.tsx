@@ -42,6 +42,8 @@ import { useRestaurant } from '@/hooks/useRestaurant';
 import { useToast } from '@/hooks/use-toast';
 import { useNotificationSound } from '@/hooks/useNotificationSound';
 import { useBrowserNotification } from '@/hooks/useBrowserNotification';
+import { Plus } from 'lucide-react';
+import { NewLocalOrderDialog } from '@/components/admin/orders/NewLocalOrderDialog';
 import { printOrder } from '@/lib/thermalPrinter';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -229,6 +231,7 @@ function DroppableColumn({
 
 export default function OrdersPage() {
   const { restaurant, refetch: refetchRestaurant } = useRestaurant();
+  const [localOrderOpen, setLocalOrderOpen] = useState(false);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -562,6 +565,9 @@ export default function OrdersPage() {
 
   return (
     <div className="space-y-6">
+      {restaurant?.id && (
+        <NewLocalOrderDialog open={localOrderOpen} onOpenChange={setLocalOrderOpen} restaurantId={restaurant.id} restaurantName={restaurant.name} />
+      )}
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -578,6 +584,10 @@ export default function OrdersPage() {
           />
 
           <div className="flex items-center gap-2">
+            <Button size="sm" onClick={() => setLocalOrderOpen(true)}>
+              <Plus className="w-4 h-4 mr-1" />
+              Novo pedido
+            </Button>
             <Button
               variant={viewMode === 'kanban' ? 'default' : 'outline'}
               size="sm"
