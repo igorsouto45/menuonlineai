@@ -149,6 +149,15 @@ serve(async (req) => {
       });
     }
 
+    // Decisão do dono (anti-banimento): o número NUNCA responde mensagens soltas.
+    // Só há mensagens automáticas depois que o cliente envia o pedido pelo cardápio.
+    const AUTO_GREETING_ENABLED = false;
+    if (!AUTO_GREETING_ENABLED) {
+      return new Response(JSON.stringify({ success: true, action: 'silent' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const { data: greeting } = await supabase
       .from('whatsapp_greetings')
       .select('last_greeted_at')
