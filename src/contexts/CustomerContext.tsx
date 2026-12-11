@@ -19,6 +19,7 @@ interface CustomerContextType {
   loading: boolean;
   signUp: (data: {
     email: string;
+    contactEmail?: string;
     password: string;
     name: string;
     whatsapp: string;
