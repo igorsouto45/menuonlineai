@@ -10,7 +10,7 @@ import { z } from 'zod';
 
 const signUpSchema = z.object({
   name: z.string().min(2, 'Nome deve ter pelo menos 2 caracteres'),
-  email: z.string().email('Email inválido'),
+  email: z.string().trim().email('Email inválido').or(z.literal('')),
   whatsapp: z.string().min(10, 'WhatsApp inválido'),
   password: z.string().min(6, 'Senha deve ter pelo menos 6 caracteres'),
   address: z.string().optional(),
@@ -19,9 +19,16 @@ const signUpSchema = z.object({
 });
 
 const signInSchema = z.object({
-  email: z.string().email('Email inválido'),
+  email: z.string().trim().min(3, 'Informe seu email ou WhatsApp'),
   password: z.string().min(6, 'Senha deve ter pelo menos 6 caracteres'),
 });
+
+/** Clientes sem email entram com o WhatsApp: geramos um login interno a partir dos dígitos. */
+const toLoginEmail = (value: string): string => {
+  const v = value.trim();
+  if (v.includes('@')) return v;
+  return `${v.replace(/\D/g, '')}@cliente.menuonline.app`;
+};
 
 interface CustomerAuthModalProps {
   isOpen: boolean;
@@ -94,6 +101,8 @@ export function CustomerAuthModal({
       if (mode === 'signup') {
         const { error } = await signUp({
           ...formData,
+          email: formData.email.trim() ? formData.email.trim() : toLoginEmail(formData.whatsapp),
+          contactEmail: formData.email.trim(),
           restaurantId,
         });
 
@@ -121,7 +130,7 @@ export function CustomerAuthModal({
            onClose();
          }
        } else {
-         const { error } = await signIn(formData.email, formData.password, restaurantId);
+         const { error } = await signIn(toLoginEmail(formData.email), formData.password, restaurantId);
 
          if (error) {
            if (error.message === 'NEEDS_RESTAURANT_PROFILE') {
@@ -136,7 +145,7 @@ export function CustomerAuthModal({
            if (error.message.includes('Invalid login credentials')) {
              toast({
                title: 'Erro ao entrar',
-               description: 'Email ou senha incorretos.',
+               description: 'Email/WhatsApp ou senha incorretos.',
                variant: 'destructive',
              });
            } else {
@@ -232,14 +241,14 @@ export function CustomerAuthModal({
           <div className="space-y-2">
             <Label htmlFor="email" className="flex items-center gap-2">
               <Mail className="w-4 h-4" />
-              Email
+              {mode === 'signup' ? 'Email (opcional)' : 'Email ou WhatsApp'}
             </Label>
             <Input
               id="email"
-              type="email"
+              type={mode === 'signup' ? 'email' : 'text'}
               value={formData.email}
               onChange={(e) => handleChange('email', e.target.value)}
-              placeholder="seu@email.com"
+              placeholder={mode === 'signup' ? 'seu@email.com' : 'seu@email.com ou (11) 99999-9999'}
               className={errors.email ? 'border-destructive' : ''}
             />
             {errors.email && <p className="text-xs text-destructive">{errors.email}</p>}

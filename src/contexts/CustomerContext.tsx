@@ -134,6 +134,8 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
 
   const signUp = async (data: {
     email: string;
+    /** Email real informado pelo cliente (vazio quando ele optou por não informar). */
+    contactEmail?: string;
     password: string;
     name: string;
     whatsapp: string;
@@ -166,7 +168,7 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
 
        if (signInError) {
          if (signInError.message.includes('Invalid login credentials')) {
-           return { error: new Error('Email já cadastrado. A senha informada está incorreta.') };
+           return { error: new Error('Conta já cadastrada. A senha informada está incorreta.') };
          }
          return { error: signInError };
        }
@@ -174,7 +176,7 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
        if (signInData.user) {
          return await createCustomerRecord(signInData.user.id, data.restaurantId, {
            name: data.name,
-           email: data.email,
+           email: data.contactEmail ?? data.email,
            whatsapp: data.whatsapp,
            address: data.address,
            neighborhood: data.neighborhood,
@@ -188,7 +190,7 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
     if (authData.user) {
       return await createCustomerRecord(authData.user.id, data.restaurantId, {
         name: data.name,
-        email: data.email,
+        email: data.contactEmail ?? data.email,
         whatsapp: data.whatsapp,
         address: data.address,
         neighborhood: data.neighborhood,
